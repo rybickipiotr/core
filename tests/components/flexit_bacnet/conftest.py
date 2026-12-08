@@ -72,6 +72,23 @@ def mock_flexit_bacnet() -> Generator[AsyncMock]:
         flexit_bacnet.fireplace_ventilation_status = False
         flexit_bacnet.cooker_hood_status = False
 
+        flexit_bacnet.free_cooling_enabled = True
+        flexit_bacnet.free_cooling_extract_temp_setpoint = 22.0
+        flexit_bacnet.free_cooling_outside_temp_limit = 18.0
+        flexit_bacnet.free_cooling_dt_enable_start = 4.0
+        flexit_bacnet.free_cooling_dt_disable = 2.0
+
+        # Mock humidity control
+        flexit_bacnet.humidity_setpoint_home = 70.0
+        flexit_bacnet.humidity_setpoint_away = 80.0
+        flexit_bacnet.humidity_setpoint_high = 100.0
+        flexit_bacnet.dehumidification_pid_control = True
+        flexit_bacnet.dehumidification_slope_switch_on = 1.0
+        flexit_bacnet.dehumidification_slope_switch_off = -0.3
+        flexit_bacnet.dehumidification_slope_on_delay = 600
+        flexit_bacnet.dehumidification_switch_off_delay = 30
+        flexit_bacnet.dehumidification_max_runtime = 120
+
         # Mock fan setpoints
         flexit_bacnet.fan_setpoint_extract_air_fire = 56
         flexit_bacnet.fan_setpoint_supply_air_fire = 77
