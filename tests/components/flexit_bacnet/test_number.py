@@ -13,6 +13,7 @@ from pytest_homeassistant.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
+from homeassistant.components.flexit_bacnet.const import DOMAIN
 from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
     NumberService,
@@ -29,6 +30,7 @@ from . import setup_with_selected_platforms
 ENTITY_ID = "number.device_name_fireplace_supply_fan_setpoint"
 
 
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_numbers(
     hass: HomeAssistant,
     snapshot: SnapshotAssertion,
@@ -161,3 +163,63 @@ async def test_missing_number_property(
     await hass.async_block_till_done()
 
     assert hass.states.get(entity_id).state != STATE_UNAVAILABLE
+
+
+@pytest.mark.parametrize(
+    ("entity_id", "value", "method", "expected"),
+    [
+        pytest.param(
+            "number.device_name_humidity_rise_switch_off_point",
+            -0.5,
+            "set_dehumidification_slope_switch_off",
+            -0.5,
+            id="fractional_setting",
+        ),
+        pytest.param(
+            "number.device_name_dehumidification_maximum_runtime",
+            90,
+            "set_dehumidification_max_runtime",
+            90,
+            id="integer_setting",
+        ),
+    ],
+)
+async def test_setting_value_type(
+    hass: HomeAssistant,
+    mock_flexit_bacnet: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    entity_id: str,
+    value: float,
+    method: str,
+    expected: float,
+) -> None:
+    """Test settings keep fractional values and integer settings get integers."""
+    await setup_with_selected_platforms(hass, mock_config_entry, [Platform.NUMBER])
+
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        NumberService.SET_VALUE,
+        {TargetKey.ENTITY_ID: entity_id, NumberServiceArgument.VALUE: value},
+        blocking=True,
+    )
+
+    mocked_method = getattr(mock_flexit_bacnet, method)
+    mocked_method.assert_awaited_once_with(expected)
+    assert type(mocked_method.await_args.args[0]) is type(expected)
+
+
+async def test_setting_not_supported(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    mock_flexit_bacnet: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test settings are not created on units without the object."""
+    mock_flexit_bacnet.humidity_setpoint_home = None
+
+    await setup_with_selected_platforms(hass, mock_config_entry, [Platform.NUMBER])
+
+    assert hass.states.get(ENTITY_ID)
+    assert not entity_registry.async_get_entity_id(
+        Platform.NUMBER, DOMAIN, "0000-0001-humidity_setpoint_home"
+    )
