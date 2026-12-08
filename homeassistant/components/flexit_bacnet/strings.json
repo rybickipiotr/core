@@ -73,6 +73,16 @@
         "name": "Home supply fan setpoint"
       }
     },
+    "select": {
+      "dehumidification_slope_control": {
+        "name": "Humidity rise control",
+        "state": {
+          "disabled": "[%key:common::state::disabled%]",
+          "extract_air": "Extract air humidity",
+          "room_max": "Highest room humidity"
+        }
+      }
+    },
     "sensor": {
       "air_filter_operating_time": {
         "name": "Air filter operating time"

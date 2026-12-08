@@ -72,6 +72,9 @@ def mock_flexit_bacnet() -> Generator[AsyncMock]:
         flexit_bacnet.fireplace_ventilation_status = False
         flexit_bacnet.cooker_hood_status = False
 
+        # Mock humidity rise control
+        flexit_bacnet.dehumidification_slope_control = 2  # Extract air
+
         # Mock fan setpoints
         flexit_bacnet.fan_setpoint_extract_air_fire = 56
         flexit_bacnet.fan_setpoint_supply_air_fire = 77

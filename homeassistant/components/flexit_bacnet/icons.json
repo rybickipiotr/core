@@ -47,6 +47,11 @@
         "default": "mdi:fan-plus"
       }
     },
+    "select": {
+      "dehumidification_slope_control": {
+        "default": "mdi:shower-head"
+      }
+    },
     "switch": {
       "cooker_hood_mode": {
         "default": "mdi:kettle-steam",
